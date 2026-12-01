@@ -849,6 +849,14 @@ Save the PDF and its editable HTML source to <folder, e.g. ~/Desktop>.`,
     category: 'Agent',
     tags: ['code review', 'subagent', 'git', 'commit'],
   },
+  {
+    id: 43,
+    title: 'Active Voice Responses',
+    content:
+      'Whenever I prompt you, respond using active voice wherever possible. I prefer active voice over passive voice, so avoid passive constructions in your responses.',
+    category: 'Personal',
+    tags: ['writing', 'active voice', 'style', 'tone'],
+  },
 ];
 
 const categories = [
