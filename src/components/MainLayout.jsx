@@ -49,7 +49,22 @@ const MainLayout = ({
             >
               <Menu size={24} />
             </button>
-            <h1 className="content-title">Shelf of Tips & Tricks</h1>
+            <h1 className="content-title">
+              <svg className="title-sparks title-sparks--left" viewBox="0 0 60 60" aria-hidden="true">
+                <path d="M30 6 L36 22" />
+                <path d="M10 18 L26 30" />
+                <path d="M4 42 L22 41" />
+                <path d="M44 10 L40 20" />
+              </svg>
+              <span className="title-ink">A marketplace of</span>{' '}
+              <span className="title-accent">interesting ideas</span>
+              <svg className="title-sparks title-sparks--right" viewBox="0 0 60 60" aria-hidden="true">
+                <path d="M16 6 L22 26" />
+                <path d="M46 8 L34 28" />
+                <path d="M38 40 L56 39" />
+                <path d="M30 50 L42 58" />
+              </svg>
+            </h1>
           </div>
           <div className="content-header-actions">
             <div className="prompt-count">{prompts.length} prompts</div>
