@@ -15,6 +15,19 @@ body {
   transition: background-color var(--ps-transition-medium), color var(--ps-transition-medium);
 }
 
+/* Decorative hexagon pattern behind the whole page */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url('./hex-pattern.svg');
+  background-repeat: repeat;
+  background-position: 40px 40px;
+  opacity: 0.5;
+}
+
 /* Main Layout */
 .main-layout {
   display: grid;

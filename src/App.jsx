@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Bot } from 'lucide-react';
 import MainLayout from './components/MainLayout';
 import './styles/app.css';
 
@@ -652,7 +651,7 @@ Users should be able to trace every claim, finding, recommendation, or deviation
 Additionally, provide a comprehensive audit trail that captures the entire investigation workflow, including the sequence of agent activities, retrieval steps, evidence collected, tools invoked, and the rationale behind the agent's conclusions.
 
 The logs should also capture the agent's chain of thought (the text the agent produces while reasoning and deciding how to proceed) to provide a true window on the models introspection, along with reasoning summaries, key observations, and the evidence used to arrive at each conclusion. This should make the investigation process transparent and enable users to independently verify and validate the results.`,
-    category: 'Research',
+    category: 'Agent',
     tags: ['agent', 'traceability', 'audit trail', 'investigation', 'explainability', 'logs'],
   },
   {
@@ -864,9 +863,8 @@ const categories = [
   { id: 'coding', name: 'Coding', icon: '💻' },
   { id: 'research', name: 'Research', icon: '🔍' },
   { id: 'design', name: 'Design', icon: '🎨' },
-  { id: 'career', name: 'Career', icon: '💼' },
   { id: 'personal', name: 'Personal', icon: '👤' },
-  { id: 'agent', name: 'Agent', icon: <Bot size={18} strokeWidth={1.75} /> },
+  { id: 'agent', name: 'Agent', icon: '🤖' },
 ];
 
 function App() {
