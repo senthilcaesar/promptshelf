@@ -856,6 +856,14 @@ Save the PDF and its editable HTML source to <folder, e.g. ~/Desktop>.`,
     category: 'Personal',
     tags: ['writing', 'active voice', 'style', 'tone'],
   },
+  {
+    id: 44,
+    title: 'Intent to Integration Spec',
+    content:
+      'Read the attached intent.md and produce a requirements and design spec for integrating it into our existing codebase. Apply the skills available to you so the plan conforms to our brand guidelines, security policies and UX standards. Document the spec fully as spec.md, ready to hand to the engineering team. Describe clearly any areas of concern, especially where you cannot satisfy contradicting policies.',
+    category: 'Agent',
+    tags: ['spec', 'requirements', 'design', 'skills', 'policy', 'integration'],
+  },
 ];
 
 const categories = [
