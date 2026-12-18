@@ -52,6 +52,22 @@ Aligned with Archival Precision visual identity standards
   --ps-inset-highlight: #ffffff;
   --ps-line-subtle: #e8e6dc;
 
+  /* Sidebar */
+  --ps-sidebar-bg: #f3f1ea;
+  --ps-sidebar-border: #e2ded2;
+  --ps-sidebar-text: #47453f;
+  --ps-sidebar-muted: #625f58;
+  --ps-sidebar-hover: rgba(20, 20, 19, 0.05);
+  --ps-sidebar-pill: #ffffff;
+  --ps-sidebar-pill-shadow: 0 1px 2px rgba(20, 20, 19, 0.08), 0 0 0 1px rgba(20, 20, 19, 0.05);
+  --ps-sidebar-track: #e9e6dc;
+  --ps-sidebar-badge-bg: #e9e6dc;
+  --ps-sidebar-badge-text: #5a5852;
+  --ps-sidebar-active-icon: #b9573a;
+  --ps-sidebar-active-badge-bg: #f6e3da;
+  --ps-sidebar-active-badge-text: #9c4529;
+  --ps-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
   /* Borders */
   --ps-radius-sm: 2px;
   --ps-radius-md: 4px;
@@ -85,4 +101,18 @@ Aligned with Archival Precision visual identity standards
   --ps-modal-shadow: 0 36px 90px rgba(0, 0, 0, 0.5);
   --ps-inset-highlight: rgba(255, 255, 255, 0.05);
   --ps-line-subtle: rgba(255, 255, 255, 0.08);
+
+  --ps-sidebar-bg: #191816;
+  --ps-sidebar-border: #2c2a26;
+  --ps-sidebar-text: #c1bbaf;
+  --ps-sidebar-muted: #a39b8d;
+  --ps-sidebar-hover: rgba(255, 255, 255, 0.05);
+  --ps-sidebar-pill: #2a2824;
+  --ps-sidebar-pill-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --ps-sidebar-track: #24221f;
+  --ps-sidebar-badge-bg: #2a2824;
+  --ps-sidebar-badge-text: #b5ad9f;
+  --ps-sidebar-active-icon: #e89a7e;
+  --ps-sidebar-active-badge-bg: rgba(223, 139, 110, 0.18);
+  --ps-sidebar-active-badge-text: #eea98f;
 }

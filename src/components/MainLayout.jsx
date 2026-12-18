@@ -37,6 +37,10 @@ const MainLayout = ({
         setSearchTerm={setSearchTerm}
         collapsed={sidebarCollapsed}
         setCollapsed={setSidebarCollapsed}
+        viewMode={viewMode}
+        setViewMode={setViewMode}
+        theme={theme}
+        setTheme={setTheme}
       />
 
       <main className="main-content">
@@ -68,33 +72,7 @@ const MainLayout = ({
           </div>
           <div className="content-header-actions">
             <div className="prompt-count">{prompts.length} prompts</div>
-            <button
-              type="button"
-              className="theme-toggle"
-              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-            >
-              <span className="theme-toggle-icon" aria-hidden="true">
-                {theme === 'light' ? '☀️' : '🌙'}
-              </span>
-            </button>
           </div>
-        </div>
-
-        <div className="view-toggle">
-          <button
-            className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
-            onClick={() => setViewMode('grid')}
-          >
-            Grid View
-          </button>
-          <button
-            className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
-            onClick={() => setViewMode('list')}
-          >
-            List View
-          </button>
         </div>
 
         {prompts.length > 0 ? (

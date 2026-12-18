@@ -1,18 +1,46 @@
-import React, { useEffect, useRef } from 'react';
-import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
-import InputBase from '@mui/material/InputBase';
-import IconButton from '@mui/material/IconButton';
-import List from '@mui/material/List';
-import ListItemButton from '@mui/material/ListItemButton';
+import React, { useEffect, useRef, useState } from 'react';
 import Tooltip from '@mui/material/Tooltip';
-import Divider from '@mui/material/Divider';
-import { Search, X, ChevronLeft, ChevronRight, Library } from 'lucide-react';
+import {
+  Library,
+  Code,
+  BookOpen,
+  PenLine,
+  User,
+  Bot,
+  Search,
+  X,
+  PanelLeft,
+  ChevronDown,
+  LayoutGrid,
+  List,
+  Sun,
+  Moon
+} from 'lucide-react';
 
-const font = 'var(--ps-font-display)';
-const accent = 'var(--ps-accent-primary)';
-const accentSoft = 'color-mix(in srgb, var(--ps-accent-primary) 12%, transparent)';
-const accentRing = 'color-mix(in srgb, var(--ps-accent-primary) 28%, transparent)';
+// Line icons per category; anything unknown falls back to the category's own icon
+const CATEGORY_ICONS = {
+  all: Library,
+  coding: Code,
+  research: BookOpen,
+  design: PenLine,
+  personal: User,
+  agent: Bot
+};
+
+const ROW_STRIDE = 46; // 42px row + 4px gap, used to slide the active pill
+
+const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+const MOD = isMac ? '⌘' : 'Ctrl+';
+
+// Wraps a control in a right-side tooltip only while the sidebar is collapsed
+const RailTip = ({ show, title, children }) =>
+  show ? (
+    <Tooltip title={title} placement="right" arrow>
+      {children}
+    </Tooltip>
+  ) : (
+    children
+  );
 
 const Sidebar = ({
   categories,
@@ -22,23 +50,39 @@ const Sidebar = ({
   searchTerm,
   setSearchTerm,
   collapsed,
-  setCollapsed
+  setCollapsed,
+  viewMode,
+  setViewMode,
+  theme,
+  setTheme
 }) => {
   const searchRef = useRef(null);
+  const [libraryOpen, setLibraryOpen] = useState(true);
   const totalPrompts = Object.values(categoryCounts).reduce((sum, n) => sum + n, 0);
+  const activeIndex = Math.max(0, categories.findIndex((c) => c.id === selectedCategory));
 
-  // ⌘K / Ctrl+K focuses search, expanding the sidebar first if needed
+  // ⌘K / Ctrl+K focuses search; ⌘B / Ctrl+B collapses or expands the sidebar
   useEffect(() => {
     const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === 'k') {
         e.preventDefault();
         setCollapsed(false);
         requestAnimationFrame(() => searchRef.current?.focus());
+      } else if (key === 'b') {
+        e.preventDefault();
+        setCollapsed((c) => !c);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [setCollapsed]);
+
+  const focusSearch = () => {
+    setCollapsed(false);
+    requestAnimationFrame(() => searchRef.current?.focus());
+  };
 
   // Brand click returns to the landing view: all prompts, no search, top of page
   const goHome = (e) => {
@@ -48,309 +92,159 @@ const Sidebar = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const expandAndSearch = () => {
-    setCollapsed(false);
-    requestAnimationFrame(() => searchRef.current?.focus());
-  };
+  const toggleLabel = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  const isLight = theme === 'light';
+  const themeLabel = isLight ? 'Switch to dark theme' : 'Switch to light theme';
 
   return (
-    <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`}>
-      {/* Brand */}
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: collapsed ? 'center' : 'space-between',
-          flexDirection: collapsed ? 'column' : 'row',
-          gap: 1.5,
-          mb: 3
-        }}
-      >
-        <Box
-          component="a"
-          href="/"
-          onClick={goHome}
-          aria-label="Prompt Shelf home"
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1.5,
-            minWidth: 0,
-            textDecoration: 'none',
-            color: 'inherit',
-            borderRadius: '12px',
-            cursor: 'pointer',
-            outline: 'none',
-            '&:hover .brand-title': { color: accent },
-            '&:focus-visible': { boxShadow: `0 0 0 3px ${accentRing}` }
-          }}
-        >
-          <Box
-            sx={{
-              width: 38,
-              height: 38,
-              flexShrink: 0,
-              borderRadius: '11px',
-              display: 'grid',
-              placeItems: 'center',
-              color: '#fff',
-              background: 'linear-gradient(140deg, #e89272 0%, var(--ps-accent-primary) 55%, #b85c3f 100%)',
-              boxShadow: '0 6px 14px -6px rgba(217,119,87,0.7), inset 0 1px 0 rgba(255,255,255,0.25)'
-            }}
-          >
-            <Library size={19} strokeWidth={2} />
-          </Box>
-          {!collapsed && (
-            <Box sx={{ minWidth: 0 }}>
-              <Typography
-                className="brand-title"
-                sx={{
-                  fontFamily: font,
-                  fontWeight: 600,
-                  fontSize: '1.1rem',
-                  lineHeight: 1.2,
-                  color: 'var(--ps-text-primary)',
-                  transition: 'color 150ms ease'
-                }}
-              >
-                Prompt Shelf
-              </Typography>
-              <Typography
-                sx={{ fontFamily: font, fontSize: '0.72rem', color: 'var(--ps-text-tertiary)', letterSpacing: '0.02em' }}
-              >
-                Your prompt library
-              </Typography>
-            </Box>
-          )}
-        </Box>
-
-        <Tooltip title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} placement="right" arrow>
-          <IconButton
-            size="small"
-            onClick={() => setCollapsed(!collapsed)}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            sx={{
-              color: 'var(--ps-text-tertiary)',
-              borderRadius: '9px',
-              '&:hover': { color: 'var(--ps-text-primary)', backgroundColor: 'var(--ps-surface-muted)' }
-            }}
-          >
-            {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-          </IconButton>
+    <aside className={`sidebar ${collapsed ? 'collapsed' : ''}`} aria-label="Sidebar">
+      {/* Header: brand and collapse */}
+      <div className="sb-header">
+        <a href="/" onClick={goHome} className="sb-brand" aria-label="Prompt Shelf home">
+          <span className="sb-brand-mark" aria-hidden="true">
+            <Library size={18} strokeWidth={2} />
+          </span>
+          <span className="sb-label sb-brand-text">
+            <span className="sb-brand-name">Prompt Shelf</span>
+            <span className="sb-brand-sub">Your prompt library</span>
+          </span>
+        </a>
+        <Tooltip title={`${toggleLabel} (${MOD}B)`} placement="right" arrow>
+          <button type="button" className="sb-icon-btn" onClick={() => setCollapsed(!collapsed)} aria-label={toggleLabel}>
+            <PanelLeft size={18} />
+          </button>
         </Tooltip>
-      </Box>
+      </div>
 
       {/* Search */}
-      {collapsed ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
-          <Tooltip title="Search (⌘K)" placement="right" arrow>
-            <IconButton
-              onClick={expandAndSearch}
-              aria-label="Search prompts"
-              sx={{
-                color: 'var(--ps-text-secondary)',
-                borderRadius: '11px',
-                border: '1px solid var(--ps-border)',
-                backgroundColor: 'var(--ps-surface-muted)',
-                '&:hover': { color: accent, borderColor: accent, backgroundColor: accentSoft }
-              }}
-            >
-              <Search size={17} />
-            </IconButton>
-          </Tooltip>
-        </Box>
-      ) : (
-        <InputBase
-          inputRef={searchRef}
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search prompts…"
-          inputProps={{ 'aria-label': 'Search prompts' }}
-          startAdornment={
-            <Box sx={{ display: 'flex', color: 'var(--ps-text-tertiary)', mr: 1 }}>
+      <div className="sb-search-wrap">
+        {collapsed ? (
+          <RailTip show title={`Search (${MOD}K)`}>
+            <button type="button" className="sb-search sb-search--trigger" onClick={focusSearch} aria-label="Search prompts">
               <Search size={16} />
-            </Box>
-          }
-          endAdornment={
-            searchTerm ? (
-              <IconButton
-                size="small"
-                onClick={() => setSearchTerm('')}
-                aria-label="Clear search"
-                sx={{ color: 'var(--ps-text-tertiary)', p: 0.5, '&:hover': { color: 'var(--ps-text-primary)' } }}
-              >
+            </button>
+          </RailTip>
+        ) : (
+          <div className="sb-search">
+            <Search size={16} aria-hidden="true" />
+            <input
+              ref={searchRef}
+              type="search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search prompts…"
+              aria-label="Search prompts"
+            />
+            {searchTerm ? (
+              <button type="button" className="sb-search-clear" onClick={() => setSearchTerm('')} aria-label="Clear search">
                 <X size={14} />
-              </IconButton>
+              </button>
             ) : (
-              <Box
-                component="kbd"
-                sx={{
-                  fontFamily: font,
-                  fontSize: '0.68rem',
-                  color: 'var(--ps-text-tertiary)',
-                  border: '1px solid var(--ps-border)',
-                  borderRadius: '6px',
-                  px: 0.75,
-                  py: 0.1,
-                  backgroundColor: 'var(--ps-surface)',
-                  whiteSpace: 'nowrap'
-                }}
-              >
-                ⌘K
-              </Box>
-            )
-          }
-          sx={{
-            width: '100%',
-            mb: 3,
-            px: 1.5,
-            py: 0.75,
-            fontFamily: font,
-            fontSize: '0.88rem',
-            color: 'var(--ps-text-primary)',
-            borderRadius: '12px',
-            border: '1px solid var(--ps-border)',
-            backgroundColor: 'var(--ps-surface-muted)',
-            transition: 'border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease',
-            '& input::placeholder': { color: 'var(--ps-text-tertiary)', opacity: 1 },
-            '&:hover': { borderColor: 'color-mix(in srgb, var(--ps-accent-primary) 40%, var(--ps-border))' },
-            '&.Mui-focused': {
-              borderColor: accent,
-              backgroundColor: 'var(--ps-surface)',
-              boxShadow: `0 0 0 4px ${accentRing}`
-            }
-          }}
-        />
-      )}
+              <kbd className="sb-kbd">{MOD}K</kbd>
+            )}
+          </div>
+        )}
+      </div>
 
-      {/* Categories */}
-      {!collapsed && (
-        <Typography
-          sx={{
-            fontFamily: font,
-            fontSize: '0.68rem',
-            fontWeight: 600,
-            letterSpacing: '0.12em',
-            textTransform: 'uppercase',
-            color: 'var(--ps-text-tertiary)',
-            px: 1.25,
-            mb: 1
-          }}
-        >
-          Library
-        </Typography>
-      )}
+      <div className="sb-content">
+        {/* Library group */}
+        <section className="sb-group">
+          <button
+            type="button"
+            className="sb-group-label sb-group-label--toggle"
+            onClick={() => setLibraryOpen(!libraryOpen)}
+            aria-expanded={libraryOpen}
+            aria-controls="sb-library"
+          >
+            <span>Library</span>
+            <ChevronDown size={14} className={`sb-chevron ${libraryOpen ? '' : 'is-closed'}`} aria-hidden="true" />
+          </button>
+          <div className="sb-group-divider" aria-hidden="true" />
 
-      <List disablePadding sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-        {categories.map((category) => {
-          const active = selectedCategory === category.id;
-          const count = category.id === 'all' ? totalPrompts : categoryCounts[category.id] || 0;
+          {(libraryOpen || collapsed) && (
+            <nav id="sb-library" aria-label="Categories" className="sb-nav">
+              <div
+                className="sb-pill"
+                aria-hidden="true"
+                style={{ transform: `translateY(${activeIndex * ROW_STRIDE}px)` }}
+              />
+              <ul>
+                {categories.map((category) => {
+                  const active = selectedCategory === category.id;
+                  const count = category.id === 'all' ? totalPrompts : categoryCounts[category.id] || 0;
+                  const Icon = CATEGORY_ICONS[category.id];
 
-          const button = (
-            <ListItemButton
-              selected={active}
-              onClick={() => setSelectedCategory(category.id)}
-              aria-label={collapsed ? category.name : undefined}
-              sx={{
-                position: 'relative',
-                borderRadius: '11px',
-                px: collapsed ? 0 : 1.25,
-                py: 0.85,
-                justifyContent: collapsed ? 'center' : 'flex-start',
-                gap: 1.25,
-                color: 'var(--ps-text-secondary)',
-                transition: 'background-color 150ms ease, color 150ms ease',
-                '&:hover': { backgroundColor: 'var(--ps-surface-muted)', color: 'var(--ps-text-primary)' },
-                '&.Mui-selected, &.Mui-selected:hover': {
-                  backgroundColor: accentSoft,
-                  color: 'var(--ps-text-primary)'
-                },
-                '&.Mui-focusVisible': { boxShadow: `0 0 0 3px ${accentRing}` }
-              }}
-            >
-              <Box
-                sx={{
-                  width: 30,
-                  height: 30,
-                  flexShrink: 0,
-                  display: 'grid',
-                  placeItems: 'center',
-                  fontSize: '0.95rem',
-                  borderRadius: '9px',
-                  backgroundColor: active ? 'var(--ps-surface)' : 'transparent',
-                  boxShadow: active ? 'var(--ps-shadow-sm)' : 'none',
-                  color: active ? accent : 'inherit',
-                  transition: 'background-color 150ms ease, box-shadow 150ms ease'
-                }}
-              >
-                {category.icon}
-              </Box>
+                  return (
+                    <li key={category.id}>
+                      <RailTip show={collapsed} title={`${category.name} · ${count}`}>
+                        <button
+                          type="button"
+                          className={`sb-item ${active ? 'is-active' : ''}`}
+                          onClick={() => setSelectedCategory(category.id)}
+                          aria-current={active ? 'page' : undefined}
+                          aria-label={collapsed ? `${category.name}, ${count} prompts` : undefined}
+                        >
+                          <span className="sb-item-icon" aria-hidden="true">
+                            {Icon ? <Icon size={18} /> : category.icon}
+                          </span>
+                          <span className="sb-label sb-item-name">{category.name}</span>
+                          <span className="sb-label sb-badge">{count}</span>
+                        </button>
+                      </RailTip>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
+        </section>
 
-              {!collapsed && (
-                <>
-                  <Typography
-                    noWrap
-                    sx={{ flex: 1, fontFamily: font, fontSize: '0.9rem', fontWeight: active ? 600 : 500 }}
-                  >
-                    {category.name}
-                  </Typography>
-                  <Box
-                    component="span"
-                    sx={{
-                      minWidth: 26,
-                      textAlign: 'center',
-                      fontFamily: font,
-                      fontSize: '0.72rem',
-                      fontWeight: 600,
-                      px: 0.9,
-                      py: 0.15,
-                      borderRadius: '999px',
-                      color: active ? accent : 'var(--ps-text-tertiary)',
-                      backgroundColor: active
-                        ? 'color-mix(in srgb, var(--ps-accent-primary) 18%, var(--ps-surface))'
-                        : 'var(--ps-surface-muted)',
-                      border: '1px solid',
-                      borderColor: active
-                        ? 'color-mix(in srgb, var(--ps-accent-primary) 30%, transparent)'
-                        : 'var(--ps-border)'
-                    }}
-                  >
-                    {count}
-                  </Box>
-                </>
-              )}
-            </ListItemButton>
-          );
-
-          return collapsed ? (
-            <Tooltip key={category.id} title={`${category.name} · ${count}`} placement="right" arrow>
-              {button}
-            </Tooltip>
-          ) : (
-            <React.Fragment key={category.id}>{button}</React.Fragment>
-          );
-        })}
-      </List>
+        {/* View group */}
+        <section className="sb-group">
+          <div className="sb-group-label" id="sb-view-label">View</div>
+          <div className="sb-group-divider" aria-hidden="true" />
+          <div className="sb-segmented" role="group" aria-labelledby="sb-view-label">
+            {[
+              { id: 'grid', label: 'Grid', Icon: LayoutGrid },
+              { id: 'list', label: 'List', Icon: List }
+            ].map(({ id, label, Icon }) => (
+              <RailTip key={id} show={collapsed} title={`${label} view`}>
+                <button
+                  type="button"
+                  className={`sb-seg ${viewMode === id ? 'is-on' : ''}`}
+                  onClick={() => setViewMode(id)}
+                  aria-pressed={viewMode === id}
+                  aria-label={`${label} view`}
+                >
+                  <Icon size={15} aria-hidden="true" />
+                  <span className="sb-label">{label}</span>
+                </button>
+              </RailTip>
+            ))}
+          </div>
+        </section>
+      </div>
 
       {/* Footer */}
-      {!collapsed && (
-        <Box sx={{ mt: 'auto', pt: 3 }}>
-          <Divider sx={{ borderColor: 'var(--ps-border)', mb: 2 }} />
-          <Box
-            sx={{
-              p: 1.75,
-              borderRadius: '14px',
-              border: '1px solid var(--ps-border)',
-              background:
-                'linear-gradient(150deg, color-mix(in srgb, var(--ps-accent-primary) 10%, var(--ps-surface)) 0%, var(--ps-surface) 70%)'
-            }}
+      <div className="sb-footer">
+        <RailTip show={collapsed} title={themeLabel}>
+          <button
+            type="button"
+            className="sb-item sb-item--plain"
+            onClick={() => setTheme(isLight ? 'dark' : 'light')}
+            aria-label={themeLabel}
           >
-            <Typography sx={{ fontFamily: font, fontSize: '0.85rem', fontWeight: 500, color: 'var(--ps-text-secondary)' }}>
-              Version 0.0.1
-            </Typography>
-          </Box>
-        </Box>
-      )}
+            <span className="sb-item-icon" aria-hidden="true">
+              {isLight ? <Sun size={18} /> : <Moon size={18} />}
+            </span>
+            <span className="sb-label sb-item-name">{isLight ? 'Light theme' : 'Dark theme'}</span>
+          </button>
+        </RailTip>
+        <div className="sb-label sb-meta">
+          <span>Version 0.0.1</span>
+          <span>{MOD}B to collapse</span>
+        </div>
+      </div>
     </aside>
   );
 };
