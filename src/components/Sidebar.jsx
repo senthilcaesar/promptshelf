@@ -9,7 +9,8 @@ import {
   Bot,
   Search,
   X,
-  PanelLeft,
+  ChevronLeft,
+  ChevronRight,
   ChevronDown,
   LayoutGrid,
   List,
@@ -111,7 +112,7 @@ const Sidebar = ({
         </a>
         <Tooltip title={`${toggleLabel} (${MOD}B)`} placement="right" arrow>
           <button type="button" className="sb-icon-btn" onClick={() => setCollapsed(!collapsed)} aria-label={toggleLabel}>
-            <PanelLeft size={18} />
+            {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
           </button>
         </Tooltip>
       </div>
