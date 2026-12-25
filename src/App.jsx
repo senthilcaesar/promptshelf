@@ -265,8 +265,36 @@ Once you feel we've covered the important ground, do a quick summary of what we'
   {
     id: 13,
     title: 'Supadata Transcript Summary',
-    content:
-      'Use the Supadata MCP server to pull the transcript for this YouTube video: [URL]. Then write a detailed summary of the main points discussed, organized as bullet points grouped by topic. Include key takeaways at the end.',
+    content: `Use the Supadata MCP server to get the transcript of this YouTube video:
+[URL]
+
+If you can't get the full transcript, stop and tell me.
+
+Then write a detailed summary of the main points discussed, organized as
+bullet points grouped by topic. Include key takeaways at the end.
+
+Give more space to the topics the video spends more time on.
+Use this format for each topic:
+
+## [Topic name]
+**Context**
+- Why the topic came up, and any background needed
+
+**Discussion**
+- The main arguments, examples and disagreements. Name a speaker only
+  where the transcript makes it clear who is talking
+
+**Conclusion**
+- What the speakers agreed, recommended or predicted, and what they left
+  open. If they reached no conclusion, say so
+
+After the last topic, end with:
+
+## Key takeaways
+- 3 to 5 bullets covering the most important points across all topics
+
+Use only what the transcript says. Mark any name, number or term that looks
+wrongly transcribed with [unclear].`,
     category: 'Coding',
     tags: ['Supadata', 'AI', 'transcript', 'summary', 'skill'],
   },
