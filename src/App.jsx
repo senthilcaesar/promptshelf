@@ -880,6 +880,18 @@ MY NOTES:
     category: 'Personal',
     tags: ['learning', 'study', 'notes', 'self-assessment', 'tutor'],
   },
+  {
+    id: 46,
+    title: 'Summarise by Topic',
+    content: `Summarise by topic. For each topic discussed, follow this format:
+
+[Topic 1]
+Context
+Discussion
+Conclusion`,
+    category: 'Personal',
+    tags: ['summary', 'meeting notes', 'discussion', 'topics', 'format'],
+  },
 ];
 
 const categories = [
