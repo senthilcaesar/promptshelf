@@ -920,6 +920,13 @@ Conclusion`,
     category: 'Personal',
     tags: ['summary', 'meeting notes', 'discussion', 'topics', 'format'],
   },
+  {
+    id: 47,
+    title: 'No Em-Dashes',
+    content: `Never use em-dashes (U+2014 or &mdash;) in anything you write. Use a comma, colon, parentheses or a new sentence instead, not an en-dash or double hyphen. Before you finish, check your output and fix any you find.`,
+    category: 'Personal',
+    tags: ['writing', 'em-dash', 'punctuation', 'style'],
+  },
 ];
 
 const categories = [
